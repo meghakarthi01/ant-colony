@@ -23,11 +23,12 @@ function drawNest(){
 }
 function draw(){
   meadow();drawNest();
-  berries.forEach(b=>{if(b.n<=0)return;ctx.textAlign="center";ctx.font="30px system-ui";ctx.fillText("🍓",b.x,b.y);ctx.fillStyle="#fff7cf";ctx.font="bold 12px system-ui";ctx.fillText("FOOD · "+b.n,b.x,b.y+17)});
-  // wood and mineral resource patches
+  // Berry bushes are visible food patches; the number shows remaining berries.
+  berries.forEach(b=>{if(b.n<=0)return;ctx.fillStyle="#2f783b";ctx.beginPath();ctx.ellipse(b.x,b.y+4,24,12,0,0,7);ctx.fill();ctx.fillStyle="#44a94b";ctx.beginPath();ctx.arc(b.x-9,b.y,10,0,7);ctx.arc(b.x+7,b.y+3,11,0,7);ctx.fill();for(const [dx,dy] of [[-8,-5],[2,-8],[10,0],[-1,3],[8,8]]){ctx.fillStyle="#e94e62";ctx.beginPath();ctx.arc(b.x+dx,b.y+dy,5,0,7);ctx.fill();ctx.fillStyle="#ffd76a";ctx.beginPath();ctx.arc(b.x+dx+1,b.y+dy,1,0,7);ctx.fill()}ctx.fillStyle="#fff7cf";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText("FOOD × "+b.n,b.x,b.y+26)});
+  // Other harvestable-looking forest supplies.
   [[180,205,"WOOD","#9a6038"],[790,230,"STONE","#7b8790"],[760,465,"SEEDS","#cfaa42"]].forEach(([x,y,label,color])=>{ctx.fillStyle=color;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x+i*10-10,y-i%2*6,9,6,.3,0,7);ctx.fill()}ctx.fillStyle="#fff8d8";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText(label,x,y+19)});
-  beetles.forEach(b=>{ctx.font="30px system-ui";ctx.textAlign="center";ctx.fillText("🪲",b.x,b.y)});
-  workers.forEach(a=>{let bob=Math.sin(tick*.1+a.phase)*2;ctx.font="21px system-ui";ctx.textAlign="center";ctx.fillText(a.carry?"🐜·":"🐜",a.x,a.y+bob)});
+  beetles.forEach(b=>{ctx.fillStyle="#24362c";ctx.beginPath();ctx.ellipse(b.x,b.y,13,17,.2,0,7);ctx.fillStyle="#64a94e";ctx.beginPath();ctx.ellipse(b.x,b.y,10,14,.2,0,7);ctx.fill();ctx.strokeStyle="#24362c";ctx.lineWidth=2;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(b.x+k*5,b.y+5);ctx.lineTo(b.x+k*10,b.y+12);ctx.stroke()}});
+  workers.forEach(a=>{const bob=Math.sin(tick*.1+a.phase)*2,x=a.x,y=a.y+bob;const taskColor=a.task==="build"?"#e9bd58":a.task==="defend"?"#e97567":"#f3ead0";ctx.strokeStyle="#321f16";ctx.lineWidth=2;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x+k*4,y+2);ctx.lineTo(x+k*8,y+7);ctx.moveTo(x+k*4,y+2);ctx.lineTo(x+k*8,y-3);ctx.stroke()}ctx.fillStyle="#39251b";ctx.beginPath();ctx.ellipse(x-5,y+1,6,4,-.3,0,7);ctx.fill();ctx.fillStyle="#6e3822";ctx.beginPath();ctx.ellipse(x+1,y,5,4,0,0,7);ctx.fill();ctx.fillStyle="#47271c";ctx.beginPath();ctx.arc(x+7,y-2,3,0,7);ctx.fill();ctx.fillStyle=taskColor;ctx.beginPath();ctx.arc(x,y-9,2.5,0,7);ctx.fill();if(a.carry){ctx.fillStyle="#e74d59";ctx.beginPath();ctx.arc(x-10,y-8,5,0,7);ctx.fill();ctx.fillStyle="#78be4d";ctx.beginPath();ctx.ellipse(x-10,y-14,4,2,-.5,0,7);ctx.fill()}});
   crumbs.forEach(c=>{ctx.fillStyle="#ffe29a";ctx.beginPath();ctx.arc(c.x,c.y,3,0,7);ctx.fill()});
   ctx.fillStyle="#17452f";ctx.font="bold 15px system-ui";ctx.textAlign="left";ctx.fillText("SUNLIT FOREST  ·  DAY "+(1+Math.floor(tick/650)),18,27);if(running)requestAnimationFrame(draw)
 }function updateTaskCounts(){document.querySelector("#foodCrew").textContent=workers.filter(a=>a.task==="food").length;document.querySelector("#builders").textContent=workers.filter(a=>a.task==="build").length;document.querySelector("#defenders").textContent=workers.filter(a=>a.task==="defend").length}
